@@ -796,9 +796,8 @@ window.museaSupabase = window.supabase.createClient(
     <label class="label" for="storyMedia">1. Photo ou vidéo</label>
     <input class="field story-file-input" id="storyMedia" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" onchange="storyUpdatePreview()">
     <div class="story-customize-heading"><span class="eyebrow">PERSONNALISATION</span><span class="small muted">Avant de publier</span></div>
-    <label class="label" for="storyAudio">♫ Ajouter un son (facultatif)</label>
-    <input class="field story-file-input" id="storyAudio" type="file" accept="audio/mpeg,audio/mp3,audio/mp4,audio/m4a,audio/aac,audio/ogg,audio/wav,audio/x-wav,audio/webm,.mp3,.m4a,.aac,.ogg,.wav" onchange="storyUpdatePreview()">
-    <p class="small muted story-upload-hint">Ajoute un fichier audio que tu as créé ou que tu as le droit d’utiliser. Taille maximale du son : 15 Mo.</p>
+    <div class="label">♫ Musique pour ta story</div>
+    <div class="notice"><strong>Bibliothèque musicale MUSEA</strong><p class="small muted">Le catalogue de titres est en préparation. Les morceaux connus seront proposés uniquement après obtention des licences nécessaires. L’import de fichiers audio personnels n’est plus disponible.</p><button class="btn" type="button" disabled aria-disabled="true">Bibliothèque bientôt disponible</button></div>
     <label class="label" for="storyFilter">✧ Filtre et ambiance visuelle</label>
     <select class="field" id="storyFilter" onchange="storyUpdatePreview()">
       <option value="original">Original</option><option value="warm">Chaleureux</option><option value="mono">Noir et blanc</option><option value="vivid">Vif</option><option value="cinema">Cinéma</option>
