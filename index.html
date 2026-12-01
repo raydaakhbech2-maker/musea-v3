@@ -809,7 +809,6 @@ window.museaSupabase = window.supabase.createClient(
     </div>
     <aside class="studio-side">
       <div class="card studio-side-card"><div class="eyebrow">ATELIER / PROJETS</div><div class="row between"><h3 class="h3">Mes projets</h3><button class="chip" onclick="studioLoadDrafts()">Actualiser</button></div><p class="small muted">Tes travaux sont privés et synchronisés à ton compte. Un projet n'apparaît jamais dans le fil sans publication volontaire.</p><div id="studioDraftList"><div class="small muted">Connecte-toi pour retrouver tes projets.</div></div></div>
-      <div class="card studio-side-card"><div class="eyebrow">ESPRIT MUSEA</div><h3 class="h3">L'atelier, pas l'usine à contenus.</h3><p class="small muted">Le Studio privilégie l'intention, le processus et le contrôle du créateur. Les outils d'IA ne sont pas simulés : aucune génération automatique n'est annoncée tant qu'un service réel n'est pas connecté.</p><div class="studio-value"><span>01</span><div><strong>Tu décides</strong><p class="small muted">Aucune publication automatique.</p></div></div><div class="studio-value"><span>02</span><div><strong>Tu peux reprendre</strong><p class="small muted">Les projets enregistrés restent privés.</p></div></div><div class="studio-value"><span>03</span><div><strong>Tu gardes l'original</strong><p class="small muted">Les retouches sont exportées dans un nouveau fichier.</p></div></div></div>
     </aside>
   </div>
 </section>
@@ -1036,7 +1035,7 @@ window.museaSupabase = window.supabase.createClient(
   <div class="switchrow"><span>Afficher mon statut en ligne</span><input type="checkbox" id="prefOnline" checked onchange="savePrefs()"></div>
   <div class="switchrow"><span>Autoriser les messages des non-abonnés</span><input type="checkbox" id="prefDM" onchange="savePrefs()"></div>
   <div class="switchrow"><span>Autoriser les invitations aux ateliers collectifs</span><input type="checkbox" id="prefProjectInvites" checked onchange="savePrefs()"></div>
-  <div class="switchrow"><span>Profil privé</span><input type="checkbox" id="prefPrivate" onchange="savePrefs()"></div>
+  <div class="switchrow"><span><strong>Compte privé</strong><small class="small muted">Tes créations et ton profil détaillé sont réservés aux abonnés que tu acceptes. Les nouveaux messages arrivent dans tes demandes.</small></span><input type="checkbox" id="prefPrivate" onchange="savePrefs()"></div>
   </div>
   <div class="card" id="moderationAccessCard" hidden><div class="eyebrow">ESPACE CONFIDENTIEL</div><h3 class="h3">Modération MUSEA</h3><p class="small muted">Accès réservé aux comptes auxquels un rôle de modération a été attribué côté serveur.</p><button class="btn primary" onclick="navigate('moderation')">Ouvrir la file de confiance</button></div>
   <div class="card"><div class="eyebrow">TRANSPARENCE</div><h3 class="h3">Mes mesures et mes recours</h3><p class="small muted">Si une mesure est prise à ton encontre, tu peux en consulter la raison et demander un nouvel examen. Un recours est lu par l’équipe de modération.</p><div id="myModerationCases"><div class="small muted">Chargement…</div></div></div>
@@ -2482,7 +2481,7 @@ async function searchMessagePeople(){
   if(!userData?.user){target.innerHTML='<p class="small muted">Connecte-toi pour rechercher des créateurs.</p>';return;}
   target.innerHTML='<p class="small muted">Recherche…</p>';
   const {data,error}=await museaSupabase.from('profiles')
-    .select('id,username,display_name,headline,allow_messages_from_non_followers,allow_project_invites')
+    .select('id,username,display_name,headline,is_private,allow_messages_from_non_followers,allow_project_invites')
     .ilike('username','%'+term+'%').neq('id',userData.user.id).limit(8);
   if(error){target.innerHTML='<p class="small muted">Recherche indisponible : '+escapeHtml(error.message)+'</p>';return;}
   messagePeople=data||[];
@@ -2490,7 +2489,7 @@ async function searchMessagePeople(){
   target.innerHTML=messagePeople.map(p=>{
     const selected=selectedMessagePeople.includes(p.id);
     const inviteStatus=p.allow_project_invites===false?'Invitations aux ateliers fermées':'Invitations aux ateliers ouvertes';
-    return '<label class="message-person-option"><input type="checkbox" '+(selected?'checked':'')+' onchange="toggleMessagePerson(&quot;'+escapeHtml(p.id)+'&quot;,this.checked)"><span class="person-copy"><strong>@'+escapeHtml(p.username)+'</strong><span class="small muted">'+escapeHtml(p.display_name||p.headline||'Créateur MUSEA')+'</span><span class="small muted">'+(p.allow_messages_from_non_followers?'DM ouvert':'DM sur demande désactivé')+' · '+inviteStatus+'</span></span></label>';
+    return '<label class="message-person-option"><input type="checkbox" '+(selected?'checked':'')+' onchange="toggleMessagePerson(&quot;'+escapeHtml(p.id)+'&quot;,this.checked)"><span class="person-copy"><strong>@'+escapeHtml(p.username)+'</strong><span class="small muted">'+escapeHtml(p.display_name||p.headline||'Créateur MUSEA')+'</span><span class="small muted">'+((p.is_private?'Compte privé · message sur demande':(p.allow_messages_from_non_followers?'Messages ouverts':'Messages réservés aux abonnés')))+' · '+inviteStatus+'</span></span></label>';
   }).join('');
 }
 function toggleMessagePerson(id,checked){
@@ -2730,12 +2729,12 @@ async function loadMessageWorkspace(){
       }).join('')||'<div class="notice">Aucune conversation active.</div>';
     }
     if(invitations){
-      invitations.innerHTML=(pending.length?'<div class="eyebrow" style="margin:10px 0 6px">INVITATIONS EN ATTENTE</div>':'')+pending.map(m=>{
+      invitations.innerHTML=(pending.length?'<div class="eyebrow" style="margin:10px 0 6px">DEMANDES ET INVITATIONS EN ATTENTE</div>':'')+pending.map(m=>{
         const c=convs.find(x=>x.id===m.conversation_id);if(!c)return '';
         const inviter=allMembers.find(x=>x.conversation_id===c.id&&x.role==='owner');
         const inviterName=names.get(inviter?.user_id)?.username||'Un créateur';
         const title=c.kind==='project'?c.title:'Demande de @'+inviterName;
-        return '<article class="message-invite-card"><strong>'+escapeHtml(title)+'</strong><p>'+(c.kind==='project'?'Invitation à un atelier collectif.':'Cette personne souhaite démarrer une conversation privée.')+'</p><div class="row"><button class="btn primary" onclick="respondMessageInvite(\''+c.id+'\',true)">Accepter</button><button class="btn" onclick="respondMessageInvite(\''+c.id+'\',false)">Refuser</button></div></article>';
+        return '<article class="message-invite-card"><strong>'+escapeHtml(title)+'</strong><p>'+(c.kind==='project'?'Invitation à un atelier collectif.':'Demande de message privée · tu peux accepter ou refuser avant d’ouvrir la discussion.')+'</p><div class="row"><button class="btn primary" onclick="respondMessageInvite(\''+c.id+'\',true)">Accepter</button><button class="btn" onclick="respondMessageInvite(\''+c.id+'\',false)">Refuser</button></div></article>';
       }).join('');
     }
     const count=document.getElementById('messageCount');if(count)count.textContent=String(accepted.length);
