@@ -409,7 +409,7 @@ body{min-width:320px;-webkit-text-size-adjust:100%;text-rendering:optimizeLegibi
 .bottom{padding:8px max(8px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));gap:5px;backdrop-filter:saturate(150%) blur(18px);-webkit-backdrop-filter:saturate(150%) blur(18px);box-shadow:0 -8px 28px rgba(20,16,38,.055)}
 .bottom button{max-width:112px;min-height:54px;border-radius:14px;padding:6px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;letter-spacing:.1px}
 .bottom button b{font-size:21px;line-height:1.2;height:25px;display:grid;place-items:center}
-.bottom button .nav-icon svg{width:23px;height:23px}
+.bottom button .nav-icon svg{width:23px;height:23px}.nav-profile-icon{width:27px!important;height:27px!important;border-radius:50%;overflow:hidden;display:grid!important;place-items:center}.nav-profile-icon img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}.nav-profile-icon img[hidden],.nav-profile-icon svg[hidden]{display:none}
 .bottom button.active{background:var(--accent2);color:var(--accent);font-weight:800}
 .bottom button.active .nav-icon svg{stroke-width:2.15}
 :focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 75%,white);outline-offset:3px}
@@ -1006,7 +1006,7 @@ window.museaSupabase = window.supabase.createClient(
 <button data-go="discover" onclick="navigate('discover')"><b aria-hidden="true">⌕</b><span>Explorer</span></button>
 <button class="nav-create" data-go="create" onclick="navigate('create')"><b aria-hidden="true">✦</b><span>Créer</span></button>
 <button data-go="messages" onclick="navigate('messages')" aria-label="Ouvrir les messages"><b class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l1.7-3.2A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8.5 11.5h.01M12.5 11.5h.01M16.5 11.5h.01"/></svg></b><span>Messages</span></button>
-<button data-go="profile" onclick="navigate('profile')" aria-label="Ouvrir le profil"><b class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="9" r="3.1"/><path d="M5.8 19a6.7 6.7 0 0 1 12.4 0"/></svg></b><span>Profil</span></button>
+<button data-go="profile" onclick="navigate('profile')" aria-label="Ouvrir le profil"><b class="nav-icon nav-profile-icon" aria-hidden="true"><img id="bottomProfileAvatar" alt="" hidden><svg id="bottomProfileAvatarFallback" viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="9" r="3.1"/><path d="M5.8 19a6.7 6.7 0 0 1 12.4 0"/></svg></b><span>Profil</span></button>
 </nav>
 <div id="toast" class="toast hidden" role="status"></div>
 <div id="contentReportModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="contentReportTitle">
@@ -1963,7 +1963,7 @@ function openStoryComposer(){
   modal.innerHTML=`<div class="mse-shell" role="dialog" aria-modal="true" aria-label="Créer une story">
     <header class="mse-header"><button class="mse-icon-btn" type="button" onclick="closeStoryComposer()" aria-label="Fermer">✕</button><div><strong>Nouvelle story</strong><small>MUSEA · INSTANTS</small></div><button class="mse-publish" id="msePublishTop" type="button" onclick="publishStoryFromEditor()">Partager</button></header>
     <div class="mse-workspace">
-      <div class="mse-preview-wrap"><div class="mse-canvas" id="mseCanvas"><div class="mse-empty"><span>✧</span><strong>Ton instant commence ici</strong><small>Ajoute une photo ou une vidéo</small></div></div><div class="mse-media-actions"><button type="button" onclick="document.getElementById('mseMedia').click()">▧ Galerie</button><button type="button" onclick="document.getElementById('mseCamera').click()">◎ Appareil photo / vidéo</button></div></div>
+      <div class="mse-preview-wrap"><div class="mse-canvas" id="mseCanvas"><div class="mse-empty"><span>✧</span><strong>Ton instant commence ici</strong><small>Ajoute une photo ou une vidéo</small></div></div><div class="mse-media-actions"><button type="button" onclick="document.getElementById('mseMedia').click()">▧ Galerie</button><button type="button" onclick="storyOpenLiveCamera()">◎ Ouvrir la caméra</button></div></div>
       <div class="mse-tools">
         <section class="mse-tool-section"><div class="mse-section-title">MÉDIA</div><input id="mseMedia" class="mse-hidden-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm" onchange="storyEditorMediaChanged()"><input id="mseCamera" class="mse-hidden-input" type="file" accept="image/*,video/*" capture="environment" onchange="storyEditorCameraChanged()"><div class="mse-file-note" id="mseMediaName">Aucun média sélectionné</div></section>
         <section class="mse-tool-section"><div class="mse-section-title">♫ MUSIQUE</div><button class="mse-select-sound" type="button" onclick="document.getElementById('mseAudio').click()"><span>♫</span><span><strong>Choisir un son</strong><small>Importer un fichier audio autorisé</small></span><b>＋</b></button><input id="mseAudio" class="mse-hidden-input" type="file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.wav,.webm" onchange="storyEditorAudioChanged()"><div id="mseAudioName" class="mse-file-note">Aucun son sélectionné</div><div class="mse-catalog-note">Le catalogue de titres commerciaux populaires nécessite un partenariat musical et des licences. Il n'est pas encore activé dans MUSEA.</div>
@@ -1985,10 +1985,19 @@ function closeStoryComposer(){
   storyEditorAudioUrl=null;storyEditorMediaUrl=null;modal.remove();document.body.classList.remove('story-viewer-open');
 }
 function storyEditorFormatTime(value){const n=Math.max(0,Math.floor(Number(value)||0));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');}
-function storyEditorCameraChanged(){
-  const cameraFile=document.getElementById('mseCamera')?.files?.[0];if(!cameraFile)return;
-  const input=document.getElementById('mseMedia');const dt=new DataTransfer();dt.items.add(cameraFile);input.files=dt.files;storyEditorMediaChanged();
+function storyEditorCameraChanged(){const cameraFile=document.getElementById('mseCamera')?.files?.[0];if(cameraFile)storySetCapturedMedia(cameraFile);}
+function storySetCapturedMedia(file){const input=document.getElementById('mseMedia');if(!input||!file)return;const dt=new DataTransfer();dt.items.add(file);input.files=dt.files;storyEditorMediaChanged();}
+let storyLiveCameraStream=null;
+function storyCloseLiveCamera(){if(storyLiveCameraStream){storyLiveCameraStream.getTracks().forEach(track=>track.stop());storyLiveCameraStream=null;}document.getElementById('storyLiveCameraModal')?.remove();document.body.classList.remove('story-viewer-open');}
+async function storyOpenLiveCamera(){
+ if(!navigator.mediaDevices?.getUserMedia){toast('La caméra directe nécessite une connexion sécurisée et un appareil compatible. Utilise Galerie en attendant.');return;}
+ storyCloseLiveCamera();const modal=document.createElement('div');modal.id='storyLiveCameraModal';modal.style.cssText='position:fixed;inset:0;z-index:10000;background:rgba(10,8,18,.96);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
+ modal.innerHTML='<div style="width:100%;max-width:560px;background:var(--card);color:var(--ink);border-radius:20px;padding:14px"><div class="row between"><strong>Caméra MUSEA</strong><button class="btn" type="button" onclick="storyCloseLiveCamera()">Fermer</button></div><video id="storyLiveCameraVideo" autoplay playsinline muted style="width:100%;max-height:68vh;object-fit:cover;border-radius:16px;background:#111;margin-top:12px"></video><div class="row wrap" style="justify-content:center;margin-top:12px"><button class="btn primary" type="button" onclick="storyCaptureLivePhoto()">Prendre une photo</button><button class="btn" type="button" onclick="storySwitchLiveCamera()">Changer de caméra</button></div><p class="small muted" id="storyLiveCameraStatus" aria-live="polite"></p></div>';
+ document.body.appendChild(modal);document.body.classList.add('story-viewer-open');try{await storyStartLiveCamera('environment');}catch(error){console.error('Ouverture caméra :',error);const status=document.getElementById('storyLiveCameraStatus');if(status)status.textContent='Accès caméra refusé ou indisponible. Vérifie les autorisations de MUSEA dans Android.';}
 }
+async function storyStartLiveCamera(facingMode){if(storyLiveCameraStream)storyLiveCameraStream.getTracks().forEach(track=>track.stop());storyLiveCameraStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facingMode},width:{ideal:1920},height:{ideal:1080}}});const video=document.getElementById('storyLiveCameraVideo');if(video){video.srcObject=storyLiveCameraStream;await video.play();}const status=document.getElementById('storyLiveCameraStatus');if(status)status.textContent=facingMode==='user'?'Caméra avant activée.':'Caméra arrière activée.';}
+async function storySwitchLiveCamera(){const current=storyLiveCameraStream?.getVideoTracks?.()[0]?.getSettings?.().facingMode;try{await storyStartLiveCamera(current==='user'?'environment':'user');}catch(error){toast('Impossible de changer de caméra.');}}
+function storyCaptureLivePhoto(){const video=document.getElementById('storyLiveCameraVideo');if(!video||!video.videoWidth||!video.videoHeight){toast('La caméra n’est pas encore prête.');return;}const canvas=document.createElement('canvas');canvas.width=video.videoWidth;canvas.height=video.videoHeight;canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);canvas.toBlob(blob=>{if(!blob){toast('Impossible de prendre la photo.');return;}const file=new File([blob],'musea-story-'+Date.now()+'.jpg',{type:'image/jpeg',lastModified:Date.now()});storyCloseLiveCamera();storySetCapturedMedia(file);toast('Photo prise ! Tu peux maintenant modifier ta story.');},'image/jpeg',0.92);}
 function storyEditorMediaChanged(){
   const file=document.getElementById('mseMedia')?.files?.[0];if(!file)return;
   if(storyEditorMediaUrl)URL.revokeObjectURL(storyEditorMediaUrl);storyEditorMediaUrl=URL.createObjectURL(file);
@@ -3265,9 +3274,10 @@ function updateCreatorSpecialtyCount(){
 function setProfileAvatar(url){
   const image=document.getElementById('profileAvatarImage');
   const fallback=document.getElementById('profileAvatarFallback');
-  if(!image||!fallback)return;
-  if(url){image.src=url;image.hidden=false;fallback.hidden=true;}
-  else{image.removeAttribute('src');image.hidden=true;fallback.hidden=false;}
+  if(image&&fallback){if(url){image.src=url;image.hidden=false;fallback.hidden=true;}else{image.removeAttribute('src');image.hidden=true;fallback.hidden=false;}}
+  const navImage=document.getElementById('bottomProfileAvatar');
+  const navFallback=document.getElementById('bottomProfileAvatarFallback');
+  if(navImage&&navFallback){if(url){navImage.src=url;navImage.hidden=false;navFallback.hidden=true;}else{navImage.removeAttribute('src');navImage.hidden=true;navFallback.hidden=false;}}
 }
 async function uploadProfileAvatar(){
   const input=document.getElementById('profileAvatarFile');
